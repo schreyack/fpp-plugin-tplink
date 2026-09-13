@@ -25,7 +25,7 @@ TPLinkLight::TPLinkLight(std::string const& ip, unsigned int startChannel):
 {
 }
 
-TPLinkLight::~TPLinkLight() {
+TPLinkLight::~TPLinkLight() { StopSequenceControl();
 
 }
 

@@ -81,17 +81,23 @@ public:
         _TPLinkOutputs.clear();
     }
 
-    // Stops every plug's sequence sender: all are told first, then each is
-    // waited for, so one slow plug does not hold up telling the rest.
+    // Stops every device's sequence sender: all are told first, then each is
+    // waited for, so one slow device does not hold up telling the rest.
     void stopSequenceControl() {
         for (auto& output : _TPLinkOutputs) {
             if (auto* sw = dynamic_cast<BaseSwitch*>(output.get())) {
                 sw->RequestStopSequenceControl();
             }
+            if (auto* light = dynamic_cast<BaseLight*>(output.get())) {
+                light->RequestStopSequenceControl();
+            }
         }
         for (auto& output : _TPLinkOutputs) {
             if (auto* sw = dynamic_cast<BaseSwitch*>(output.get())) {
                 sw->StopSequenceControl();
+            }
+            if (auto* light = dynamic_cast<BaseLight*>(output.get())) {
+                light->StopSequenceControl();
             }
         }
     }
@@ -659,6 +665,10 @@ public:
                     if (auto* sw = dynamic_cast<BaseSwitch*>(tplinkItem.get())) {
                         // A plug with a start channel follows it; see BaseSwitch::SendData.
                         sw->StartSequenceControl();
+                    }
+                    if (auto* light = dynamic_cast<BaseLight*>(tplinkItem.get())) {
+                        // A light with a start channel follows it; see BaseLight::SendData.
+                        light->StartSequenceControl();
                     }
                     _TPLinkOutputs.push_back(std::move(tplinkItem));
                 }

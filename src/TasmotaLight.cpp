@@ -26,11 +26,11 @@ TasmotaLight::TasmotaLight(std::string const& ip, unsigned int startChannel):
 }
 
 TasmotaLight::~TasmotaLight() {
+    StopSequenceControl();
     if (m_curl) {
         curl_easy_cleanup(m_curl);
     }
 }
-
 bool TasmotaLight::setLightOnHSV( int hue, int saturation, int brightness, int color_Temp, int period) {
     std::string repURL = "http://" + m_ipAddress + "/cm?cmnd=HSBColor%20" + std::to_string(hue)
     + "," + std::to_string(saturation) + ","  + std::to_string(brightness);

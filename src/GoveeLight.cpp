@@ -28,7 +28,7 @@ GoveeLight::GoveeLight(std::string const& ip, unsigned int startChannel):
 
  }
 
-GoveeLight::~GoveeLight() {    
+GoveeLight::~GoveeLight() { StopSequenceControl();    
 }
 
 bool GoveeLight::setLightOnHSV( int hue, int saturation, int brightness, int color_Temp, int period) {

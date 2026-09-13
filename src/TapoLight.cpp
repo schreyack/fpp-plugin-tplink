@@ -15,7 +15,7 @@ TapoLight::TapoLight(std::string const& ip, unsigned int startChannel,
 {
 }
 
-TapoLight::~TapoLight() {
+TapoLight::~TapoLight() { StopSequenceControl();
 }
 
 bool TapoLight::setLightOnHSV(int hue, int saturation, int brightness, int color_Temp, int period) {
