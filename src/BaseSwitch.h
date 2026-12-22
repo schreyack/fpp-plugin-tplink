@@ -21,6 +21,9 @@ public:
 
     void EnableOutput() override;
 
+    // A playlist stopped: a re-send its frames never used is dropped.
+    void CancelResend();
+
     // Starts this plug's sender. The plugin calls it once for each configured
     // switch. A start channel of 0 means the plug is commands-only: it still
     // gets a sender thread (so commands are non-blocking) but SendData does

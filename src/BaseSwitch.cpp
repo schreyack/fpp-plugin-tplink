@@ -41,6 +41,12 @@ void BaseSwitch::EnableOutput() {
     }
 }
 
+void BaseSwitch::CancelResend() {
+    if (m_sequence) {
+        m_sequence->cancelReset();
+    }
+}
+
 // A plug with a start channel follows that channel: 127 or more is on, below
 // 127 is off. The sequence owns the plug: when a playlist starts, the first
 // frame sends the state; after that, only changes are sent.
@@ -116,7 +122,7 @@ bool BaseSwitch::sendForSequence(bool on, std::atomic<bool> const& stop) {
 }
 
 void BaseSwitch::gaveUpForSequence(bool on, unsigned tries, std::chrono::milliseconds window) {
-    LogInfo(VB_PLUGIN, "Gave up switching %s %s after %u tries over %s; the next change on its channel will try again\n",
+    LogInfo(VB_PLUGIN, "Gave up switching %s %s after %u tries over %s; the next change on its channel or the next playlist start will try again\n",
             GetLabel().c_str(), on ? "on" : "off", tries, describeWindow(window).c_str());
     m_failedTries = 0;
 }

@@ -52,5 +52,10 @@ std::string addressedCommand(std::string const& command, int plugNumber, std::st
 // child `plugNumber` (counting from 1). Empty when the reply has no such id.
 std::string idFromSysinfo(std::string const& reply, int plugNumber);
 
+// Why a reply to a command is not a success: it cannot be read, or it carries an
+// err_code other than 0 (at the top, on "system", or on the command itself).
+// Empty when the reply carries no error.
+std::string replyError(std::string const& reply);
+
 }  // namespace kasa
 }  // namespace tplink

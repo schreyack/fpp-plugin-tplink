@@ -38,6 +38,9 @@ public:
     // Called when a new playlist starts.
     void reset() { m_follower.reset(); }
 
+    // Called when a playlist stops: a reset no frame has used is dropped.
+    void cancelReset() { m_follower.cancelReset(); }
+
     // A command (FPP command API, not a channel value) asks for a state
     // directly. It bypasses the follower and goes straight to the sender.
     // Note: a plug with a start channel will still be driven by the sequence

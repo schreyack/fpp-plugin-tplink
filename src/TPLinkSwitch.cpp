@@ -65,18 +65,30 @@ bool TPLinkSwitch::sendRelayState(bool on, std::atomic<bool> const& stop) {
     return sendRelayCommand(on, &stop);
 }
 
+// Whether the plug did what it was told: it answered, and without an error.
+bool TPLinkSwitch::accepted(std::string const& reply) const {
+    if (reply.empty()) {
+        return false;
+    }
+    const std::string error = tplink::kasa::replyError(reply);
+    if (!error.empty()) {
+        LogWarn(VB_PLUGIN, "TPLink: %s refused a command: %s\n", GetLabel().c_str(), error.c_str());
+    }
+    return error.empty();
+}
+
 bool TPLinkSwitch::sendRelayCommand(bool on, std::atomic<bool> const* cancel) {
-    return !sendCmd(appendPlugData(tplink::kasa::relayStateCommand(on), cancel), cancel).empty();
+    return accepted(sendCmd(appendPlugData(tplink::kasa::relayStateCommand(on), cancel), cancel));
 }
 
 bool TPLinkSwitch::setLedOff() {
     const std::string cmd = "{\"system\":{\"set_led_off\":{\"off\":1}}}";
-    return !sendCmd(appendPlugData(cmd, nullptr)).empty();
+    return accepted(sendCmd(appendPlugData(cmd, nullptr)));
 }
 
 bool TPLinkSwitch::setLedOn() {
     const std::string cmd = "{\"system\":{\"set_led_off\":{\"off\":0}}}";
-    return !sendCmd(appendPlugData(cmd, nullptr)).empty();
+    return accepted(sendCmd(appendPlugData(cmd, nullptr)));
 }
 
 std::string TPLinkSwitch::appendPlugData(std::string const& cmd, std::atomic<bool> const* cancel) {

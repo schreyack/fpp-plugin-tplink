@@ -23,6 +23,10 @@ TasmotaSwitch::TasmotaSwitch(std::string const& ip, unsigned int startChannel, i
  BaseItem(ip,startChannel), BaseSwitch(ip,startChannel,plug_num), m_curl(NULL)
 {
     m_curl = curl_easy_init();
+    if (m_curl) {
+        // An HTTP error reply (a wrong password, say) is a failed send.
+        curl_easy_setopt(m_curl, CURLOPT_FAILONERROR, 1L);
+    }
 }
 
 TasmotaSwitch::~TasmotaSwitch() {

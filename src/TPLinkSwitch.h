@@ -31,5 +31,6 @@ private:
     std::string deviceId() const;
     std::string getDeviceId(int plug_num, std::atomic<bool> const* cancel);
     std::string appendPlugData(std::string const& cmd, std::atomic<bool> const* cancel);
+    bool accepted(std::string const& reply) const;
     bool sendRelayCommand(bool on, std::atomic<bool> const* cancel);
 };

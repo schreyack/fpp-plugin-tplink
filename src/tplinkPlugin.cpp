@@ -561,8 +561,15 @@ public:
     }
 
     virtual void playlistCallback(const Json::Value &playlist, const std::string &action, const std::string &section, int item) {
-        if (settings["Start"] == "PlaylistStart" && action == "start") {
+        if (action == "start") {
+            // The first frame sends every plug's state again, changed or not.
             EnableTPLinkItems();
+        } else if (action == "stop") {
+            for (auto& output : _TPLinkOutputs) {
+                if (auto* sw = dynamic_cast<BaseSwitch*>(output.get())) {
+                    sw->CancelResend();
+                }
+            }
         }
     }
 

@@ -17,6 +17,16 @@ std::string stringMember(json::Value const* object, char const* key) {
     return value != nullptr ? value->asString() : std::string();
 }
 
+// "err_code -3: message" when the object carries an error, otherwise empty.
+std::string errorOf(json::Value const* object) {
+    json::Value const* code = object != nullptr ? object->member("err_code") : nullptr;
+    if (code == nullptr || (code->type == json::Value::Type::Number && code->text == "0")) {
+        return std::string();
+    }
+    const std::string message = stringMember(object, "err_msg");
+    return "err_code " + code->text + (message.empty() ? "" : ": " + message);
+}
+
 }  // namespace
 
 std::string encrypt(std::string const& plain) {
@@ -87,6 +97,24 @@ std::string idFromSysinfo(std::string const& reply, int plugNumber) {
     json::Value const* child =
         children != nullptr ? children->element(static_cast<size_t>(plugNumber - 1)) : nullptr;
     return stringMember(child, "id");
+}
+
+std::string replyError(std::string const& reply) {
+    json::Value root;
+    if (!json::parse(reply, root) || root.type != json::Value::Type::Object) {
+        return "a reply that cannot be read";
+    }
+    json::Value const* system = root.member("system");
+    std::string error = errorOf(&root);
+    if (error.empty()) {
+        error = errorOf(system);
+    }
+    if (system != nullptr) {
+        for (size_t i = 0; error.empty() && i < system->values.size(); ++i) {
+            error = errorOf(&system->values[i]);
+        }
+    }
+    return error;
 }
 
 }  // namespace kasa
