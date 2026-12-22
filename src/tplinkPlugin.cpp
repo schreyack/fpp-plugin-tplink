@@ -77,7 +77,13 @@ private:
 public:
     TPLinkPlugin() : FPPPlugin("fpp-plugin-tplink") {
         LogInfo(VB_PLUGIN, "Initializing TP-Link Plugin\n");
-        readFiles();
+        try {
+            readFiles();
+        } catch (std::exception const& ex) {
+            // A value of the wrong kind (a word for a start channel, say).
+            LogErr(VB_PLUGIN, "TPLink: plugin.tplink.json is broken: only the first %zu devices are LOADED, the rest will not switch: %s\n",
+                   _TPLinkOutputs.size(), ex.what());
+        }
         registerCommand();
     }
     virtual ~TPLinkPlugin() {
@@ -667,6 +673,27 @@ public:
         outfile.close();
     }
 
+    // Why plugin.tplink.json gives no devices, in words; empty when it is a list.
+    static std::string configProblem(std::string const& path, bool loaded, Json::Value const& root) {
+        if (loaded) {
+            return root.isArray() ? "" : "it is not a list of devices";
+        }
+        if (!FileExists(path)) {
+            return "the file does not exist";
+        }
+        // FPP's loader keeps the reason to itself: read the text again for it.
+        std::string const text = GetFileContents(path);
+        if (tplink::names::trim(text).empty()) {
+            return "the file is empty";
+        }
+        Json::Value ignored;
+        std::string why;
+        std::istringstream in(text);
+        Json::parseFromStream(Json::CharReaderBuilder(), in, &ignored, &why);
+        std::replace(why.begin(), why.end(), '\n', ' ');
+        return "it is not valid JSON: " + why;
+    }
+
     void readFiles()
     {
         //read topic, payload and start channel settings from JSON setting file.
@@ -675,8 +702,16 @@ public:
 #else
         std::string configLocation = FPP_DIR_CONFIG("/plugin.tplink.json");
 #endif
-        if (LoadJsonFromFile(configLocation, config)) {
+        bool const loaded = LoadJsonFromFile(configLocation, config);
+        std::string const problem = configProblem(configLocation, loaded, config);
+        if (!problem.empty()) {
+            LogErr(VB_PLUGIN, "TPLink: NO PLUGS LOADED, no plug will switch: %s: %s\n", configLocation.c_str(), problem.c_str());
+        } else {
             for (unsigned int i = 0; i < config.size(); i++) {
+                if (!config[i].isObject()) {
+                    LogErr(VB_PLUGIN, "TPLink: %s: entry %u is not a device and is skipped\n", configLocation.c_str(), i + 1);
+                    continue;
+                }
                 std::string const ip = config[i]["ip"].asString();
                 std::string const devicetype = config[i].get("devicetype","light").asString();
                 if (devicetype == "effectchannels") {
